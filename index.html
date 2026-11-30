@@ -377,36 +377,25 @@
       margin: -28px -10px 0;
     }
     .venue-carousel-track {
-      display: flex;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior-x: contain;
-      /* Portrait photos stay complete, including the crosses and church entrance. */
+      position: relative;
       aspect-ratio: 2 / 3;
+      overflow: hidden;
+      touch-action: pan-y pinch-zoom;
       background: var(--ivory);
       outline: none;
     }
-    .venue-carousel-track::-webkit-scrollbar { display: none; }
     .venue-carousel-track:focus-visible { outline: 2px solid var(--olive); outline-offset: -2px; }
     .venue-slide {
-      flex: 0 0 100%;
-      min-width: 0;
-      height: 100%;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      position: absolute;
+      inset: 0;
+      display: none;
     }
+    .venue-slide.is-active { display: block; }
     .venue-carousel-track img {
       width: 100%;
       height: 100%;
       object-fit: contain;
-      object-position: center center;
+      object-position: center top;
       display: block;
       filter: saturate(.94) contrast(.97);
       user-select: none;
@@ -1197,7 +1186,7 @@
         <div class="venue-carousel" role="region" aria-roledescription="carrusel" aria-label="Fotos de la Catedral Sagrado Corazón de Jesús">
           <div class="venue-carousel-stage">
             <div class="venue-carousel-track" tabindex="0">
-              <div class="venue-slide">
+              <div class="venue-slide is-active">
                 <img src="catedral-pasto-fachada-dia.jpeg" alt="Fachada de la Catedral Sagrado Corazón de Jesús, de día" class="cat-lb" width="640" height="960" loading="lazy">
               </div>
               <div class="venue-slide">
@@ -2251,8 +2240,7 @@
     });
   });
 
-  // Ceremony venue carousel. Reuses the site's scroll-snap pattern (see .cat-carousel):
-  // swipe on touch, arrows and dots on pointer/keyboard. No autoplay.
+  // One complete photo at a time, with swipe, arrows and keyboard navigation.
   function refreshVenueCarouselLang() { announceVenueSlide(); }
 
   (function initVenueCarousel() {
@@ -2262,12 +2250,15 @@
     const slides = Array.from(track.querySelectorAll('img'));
     const dots = Array.from(root.querySelectorAll('.venue-carousel-dots button'));
     const status = root.querySelector('.venue-carousel-status');
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frames = Array.from(track.querySelectorAll('.venue-slide'));
     let index = 0;
 
     function sync(next) {
-      if (next === index) return;
       index = next;
+      frames.forEach((frame, i) => {
+        frame.classList.toggle('is-active', i === index);
+        frame.setAttribute('aria-hidden', String(i !== index));
+      });
       dots.forEach((dot, i) => {
         if (i === index) dot.setAttribute('aria-current', 'true');
         else dot.removeAttribute('aria-current');
@@ -2282,40 +2273,44 @@
         : `Foto ${n} de ${slides.length}`;
     };
 
-    function scrollToIndex(i) {
-      const total = slides.length;
-      const next = (i + total) % total;
-      const step = track.clientWidth;
-      track.scrollTo({
-        left: next * step,
-        behavior: reduceMotion ? 'auto' : 'smooth'
-      });
+    function showIndex(i) {
+      sync((i + slides.length) % slides.length);
     }
 
-    root.querySelector('.venue-carousel-prev').addEventListener('click', () => scrollToIndex(index - 1));
-    root.querySelector('.venue-carousel-next').addEventListener('click', () => scrollToIndex(index + 1));
-    dots.forEach((dot, i) => dot.addEventListener('click', () => scrollToIndex(i)));
+    root.querySelector('.venue-carousel-prev').addEventListener('click', () => showIndex(index - 1));
+    root.querySelector('.venue-carousel-next').addEventListener('click', () => showIndex(index + 1));
+    dots.forEach((dot, i) => dot.addEventListener('click', () => showIndex(i)));
 
-    track.addEventListener('scroll', () => {
-      const width = track.clientWidth || 1;
-      const next = Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / width)));
-      sync(next);
+    let touchStart = null;
+    let swiped = false;
+    track.addEventListener('touchstart', e => {
+      touchStart = e.touches.length === 1 ? e.touches[0] : null;
+      swiped = false;
     }, { passive: true });
+    track.addEventListener('touchend', e => {
+      if (!touchStart || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStart.clientX;
+      const dy = e.changedTouches[0].clientY - touchStart.clientY;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+        swiped = true;
+        showIndex(index + (dx < 0 ? 1 : -1));
+      }
+      touchStart = null;
+    }, { passive: true });
+    track.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
+    track.addEventListener('click', e => {
+      if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; }
+    }, true);
 
     root.addEventListener('keydown', e => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       if (document.getElementById('lightbox').classList.contains('open')) return;
       if (e.target.closest('a')) return;
       e.preventDefault();
-      scrollToIndex(index + (e.key === 'ArrowRight' ? 1 : -1));
+      showIndex(index + (e.key === 'ArrowRight' ? 1 : -1));
     });
 
-    // Measure layout pixels, so reveal/press transforms cannot shrink the slides.
-    new ResizeObserver(() => {
-      track.scrollTo({ left: index * track.clientWidth, behavior: 'instant' });
-    }).observe(track);
-
-    announceVenueSlide();
+    sync(0);
   })();
 </script>
 </body>

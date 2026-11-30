@@ -385,7 +385,7 @@
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-x: contain;
       /* Portrait photos stay complete, including the crosses and church entrance. */
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 2 / 3;
       background: var(--ivory);
       outline: none;
     }
@@ -465,7 +465,6 @@
     }
     .venue-carousel-dots button[aria-current="true"]::before { background: var(--olive); }
     .venue-carousel-dots button:focus-visible { outline: 2px solid var(--olive); outline-offset: 1px; }
-    .venue-carousel .photo-credit { margin: .15rem auto .35rem; }
     .sr-only {
       position: absolute;
       width: 1px;
@@ -1199,26 +1198,24 @@
           <div class="venue-carousel-stage">
             <div class="venue-carousel-track" tabindex="0">
               <div class="venue-slide">
-                <img src="catedral-pasto-dia-fachada.jpeg" alt="Fachada completa de la Catedral Sagrado Corazón de Jesús, con sus dos cruces y la entrada" class="cat-lb" width="1200" height="1646" loading="lazy">
+                <img src="catedral-pasto-fachada-dia.jpeg" alt="Fachada de la Catedral Sagrado Corazón de Jesús, de día" class="cat-lb" width="640" height="960" loading="lazy">
               </div>
               <div class="venue-slide">
-                <img src="catedral-pasto-fachada-atardecer.jpeg" alt="Fachada de la Catedral Sagrado Corazón de Jesús al entardecer, vista desde la plaza" class="cat-lb" width="650" height="867" loading="lazy">
+                <img src="catedral-pasto-fachada-perspectiva.jpeg" alt="Fachada de la Catedral Sagrado Corazón de Jesús en perspectiva" class="cat-lb" width="1290" height="1612" loading="lazy">
+              </div>
+              <div class="venue-slide">
+                <img src="catedral-pasto-fachada-noche.jpeg" alt="Fachada de la Catedral Sagrado Corazón de Jesús iluminada de noche" class="cat-lb" width="1023" height="1537" loading="lazy">
               </div>
             </div>
             <button type="button" class="venue-carousel-arrow venue-carousel-prev" aria-label="Foto anterior">&#8592;</button>
             <button type="button" class="venue-carousel-arrow venue-carousel-next" aria-label="Foto siguiente">&#8594;</button>
           </div>
           <div class="venue-carousel-dots">
-            <button type="button" aria-label="Foto 1 de 2" aria-current="true"></button>
-            <button type="button" aria-label="Foto 2 de 2"></button>
+            <button type="button" aria-label="Foto 1 de 3" aria-current="true"></button>
+            <button type="button" aria-label="Foto 2 de 3"></button>
+            <button type="button" aria-label="Foto 3 de 3"></button>
           </div>
           <p class="venue-carousel-status sr-only" aria-live="polite"></p>
-          <p class="photo-credit venue-credit">
-            <span>Foto</span>: <a href="https://commons.wikimedia.org/wiki/File:Catedral_de_Pasto_(Nari%C3%B1o)_2.jpg" target="_blank" rel="noopener">Gersonparra11</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
-          </p>
-          <p class="photo-credit venue-credit" hidden>
-            <span>Foto</span>: <a href="https://commons.wikimedia.org/wiki/File:Catedral_blended_fused.jpg" target="_blank" rel="noopener">Jorgelrm</a> <span>(recorte)</span> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>
-          </p>
         </div>
         <span class="invite-type">Ceremonia religiosa</span>
         <h3 class="invite-name invite-name--cathedral">Catedral<br>Sagrado Corazón<br>de Jesús</h3>
@@ -1716,12 +1713,13 @@
     'carrusel': 'carousel',
     'Foto anterior': 'Previous photo',
     'Foto siguiente': 'Next photo',
-    'Foto 1 de 2': 'Photo 1 of 2',
-    'Foto 2 de 2': 'Photo 2 of 2',
+    'Foto 1 de 3': 'Photo 1 of 3',
+    'Foto 2 de 3': 'Photo 2 of 3',
+    'Foto 3 de 3': 'Photo 3 of 3',
+    'Fachada de la Catedral Sagrado Corazón de Jesús, de día': 'Facade of the Sacred Heart of Jesus Cathedral, by day',
+    'Fachada de la Catedral Sagrado Corazón de Jesús en perspectiva': 'Angled view of the facade of the Sacred Heart of Jesus Cathedral',
+    'Fachada de la Catedral Sagrado Corazón de Jesús iluminada de noche': 'Facade of the Sacred Heart of Jesus Cathedral lit at night',
     'Foto': 'Photo',
-    '(recorte)': '(cropped)',
-    'Fachada de la Catedral Sagrado Corazón de Jesús al entardecer, vista desde la plaza': 'Facade of the Sacred Heart of Jesus Cathedral at dusk, seen from the square',
-    'Fachada completa de la Catedral Sagrado Corazón de Jesús, con sus dos cruces y la entrada': 'Full facade of the Sacred Heart of Jesus Cathedral, including both crosses and the entrance',
     'Recepción': 'Reception',
     'Centro Sinergia': 'Centro Sinergia',
     '3:00 PM – 1:00 AM': '3:00 PM – 1:00 AM',
@@ -2263,7 +2261,6 @@
     const track = root.querySelector('.venue-carousel-track');
     const slides = Array.from(track.querySelectorAll('img'));
     const dots = Array.from(root.querySelectorAll('.venue-carousel-dots button'));
-    const credits = Array.from(root.querySelectorAll('.venue-credit'));
     const status = root.querySelector('.venue-carousel-status');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let index = 0;
@@ -2274,10 +2271,6 @@
       dots.forEach((dot, i) => {
         if (i === index) dot.setAttribute('aria-current', 'true');
         else dot.removeAttribute('aria-current');
-      });
-      credits.forEach((credit, i) => {
-        if (i === index) credit.removeAttribute('hidden');
-        else credit.setAttribute('hidden', '');
       });
       announceVenueSlide();
     }
